@@ -18,6 +18,17 @@ You can start editing the page by modifying `pages/index.tsx`. The page auto-upd
 
 The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
 
+## Marketplace escrow checkout
+
+The checkout sends the partner API request from server-side API routes. Configure
+`BRIDGEE_API_KEY` as a server environment variable; `BRIDGEE_API_BASE_URL` is
+optional and defaults to the Bridgee staging partner API.
+
+Before testing a purchase, replace the demo vendor records in
+`src/pages/api/transactions.ts` with verified staging seller records. The
+placeholder account numbers are intentionally invalid, and seller payout details
+and the partner API key must not be moved into browser code.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

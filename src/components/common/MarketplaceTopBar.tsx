@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   Bell,
   ChevronDown,
@@ -16,6 +17,24 @@ export function MarketplaceTopBar({
   wishlistCount,
 }: MarketplaceTopBarProps) {
   const router = useRouter();
+  const [cartCount, setCartCount] = useState(0);
+
+  useEffect(() => {
+    try {
+      const cart = JSON.parse(localStorage.getItem("marketplace-cart") || "[]");
+      setCartCount(
+        Array.isArray(cart)
+          ? cart.reduce(
+              (total, item) =>
+                total + (Number.isFinite(item.quantity) ? item.quantity : 0),
+              0,
+            )
+          : 0,
+      );
+    } catch {
+      setCartCount(0);
+    }
+  }, []);
 
   return (
     <div className="flex items-center justify-between border-b border-black/5 bg-white px-6 py-4 md:px-10">
@@ -27,21 +46,26 @@ export function MarketplaceTopBar({
         <button
           type="button"
           onClick={() => router.push("/marketplace/wishlist")}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 text-neutral-500 hover:bg-neutral-50"
+          className="relative flex h-9 w-9 items-center justify-center rounded-full border border-black/10 text-neutral-500 hover:bg-neutral-50"
         >
           <Heart className="h-4 w-4" />
+          {wishlistCount > 0 && (
+            <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-pink-800 text-[10px] font-bold text-white">
+              {wishlistCount}
+            </span>
+          )}
         </button>
 
         <button
           type="button"
-          onClick={() => router.push("/marketplace/wishlist")}
+          onClick={() => router.push("/marketplace/order-summary")}
           className="relative flex h-9 w-9 items-center justify-center rounded-full border border-black/10 text-neutral-500 hover:bg-neutral-50"
         >
           <ShoppingCart className="h-4 w-4" />
 
-          {wishlistCount > 0 && (
+          {cartCount > 0 && (
             <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-pink-800 text-[10px] font-bold text-white">
-              {wishlistCount}
+              {cartCount}
             </span>
           )}
         </button>

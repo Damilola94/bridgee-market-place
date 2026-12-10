@@ -49,17 +49,26 @@ export default function WishlistPage() {
   };
 
   const buyProduct = (id: string) => {
-    localStorage.setItem(
-      "marketplace-cart",
-      JSON.stringify([
-        {
-          productId: id,
-          quantity: 1,
-        },
-      ]),
-    );
+    let cart: { productId: string; quantity: number }[] = [];
+    try {
+      const savedCart = JSON.parse(
+        localStorage.getItem("marketplace-cart") || "[]",
+      );
+      cart = Array.isArray(savedCart) ? savedCart : [];
+    } catch {
+      cart = [];
+    }
+    const existing = cart.find((item) => item.productId === id);
+    const updatedCart = existing
+      ? cart.map((item) =>
+          item.productId === id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item,
+        )
+      : [...cart, { productId: id, quantity: 1 }];
+    localStorage.setItem("marketplace-cart", JSON.stringify(updatedCart));
 
-    router.push("/marketplace/payment");
+    router.push("/marketplace/order-summary");
   };
 
   if (!mounted) {

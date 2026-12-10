@@ -27,6 +27,7 @@ export default function OrderSummaryPage() {
       quantity: number;
     }[]
   >([]);
+  const [selectedVendors, setSelectedVendors] = useState<string[]>([]);
 
   useEffect(() => {
     try {
@@ -48,10 +49,30 @@ export default function OrderSummaryPage() {
         .filter(Boolean) as typeof items;
 
       setItems(mapped);
+      const vendors = Array.from(
+        new Set(mapped.map((item) => item.product.vendor)),
+      );
+      const savedSelection = JSON.parse(
+        localStorage.getItem("marketplace-selected-vendors") || "null",
+      );
+      setSelectedVendors(
+        Array.isArray(savedSelection)
+          ? vendors.filter((vendor) => savedSelection.includes(vendor))
+          : vendors,
+      );
     } catch {
       setItems([]);
+      setSelectedVendors([]);
     }
   }, []);
+
+  const toggleVendor = (vendor: string) => {
+    setSelectedVendors((current) =>
+      current.includes(vendor)
+        ? current.filter((selected) => selected !== vendor)
+        : [...current, vendor],
+    );
+  };
 
   return (
     <MarketplaceLayout wishlistCount={0}>
@@ -91,10 +112,15 @@ export default function OrderSummaryPage() {
           ) : (
             <OrderSummary
               items={items}
-              deliveryFee={0}
-              onContinue={() =>
-                router.push("/marketplace/payment")
-              }
+              selectedVendors={selectedVendors}
+              onToggleVendor={toggleVendor}
+              onContinue={() => {
+                localStorage.setItem(
+                  "marketplace-selected-vendors",
+                  JSON.stringify(selectedVendors),
+                );
+                router.push("/marketplace/payment");
+              }}
             />
           )}
         </div>

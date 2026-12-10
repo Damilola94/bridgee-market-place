@@ -30,17 +30,27 @@ export function ProductDetails({
   const [quantity, setQuantity] = useState(1);
 
   const handleBuyNow = () => {
-    localStorage.setItem(
-      "marketplace-cart",
-      JSON.stringify([
-        {
-          productId: product.id,
-          quantity,
-        },
-      ]),
+    let cart: { productId: string; quantity: number }[] = [];
+    try {
+      const savedCart = JSON.parse(
+        localStorage.getItem("marketplace-cart") || "[]",
+      );
+      cart = Array.isArray(savedCart) ? savedCart : [];
+    } catch {
+      cart = [];
+    }
+    const existingItem = cart.find(
+      (item) => item.productId === product.id,
     );
+    const updatedCart = existingItem
+      ? cart.map((item) =>
+          item.productId === product.id ? { ...item, quantity: item.quantity + quantity } : item,
+        )
+      : [...cart, { productId: product.id, quantity }];
 
-    router.push("/marketplace/payment");
+    localStorage.setItem("marketplace-cart", JSON.stringify(updatedCart));
+
+    router.push("/marketplace/order-summary");
   };
 
   return (
@@ -107,13 +117,12 @@ export function ProductDetails({
             </p>
 
             <div className="mt-5 flex items-center gap-3">
-              {/* Buy Now */}
               <button
                 type="button"
                 onClick={handleBuyNow}
                 className="rounded-md bg-pink-800 px-8 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-pink-900"
               >
-                Buy Now
+                Add to Cart
               </button>
 
               <div className="flex h-10 items-center overflow-hidden rounded-md border border-neutral-300 bg-white">
