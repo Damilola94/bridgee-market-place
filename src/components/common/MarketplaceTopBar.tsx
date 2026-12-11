@@ -34,7 +34,7 @@ export function MarketplaceTopBar({
 
         <button
           type="button"
-          onClick={() => router.push("/marketplace/wishlist")}
+          onClick={() => router.push("/marketplace/wishlist-item")}
           className="relative flex h-9 w-9 items-center justify-center rounded-full border border-black/10 text-neutral-500 hover:bg-neutral-50"
         >
           <ShoppingCart className="h-4 w-4" />
